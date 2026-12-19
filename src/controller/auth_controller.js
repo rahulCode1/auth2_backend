@@ -3,7 +3,6 @@ const jwt = require("jsonwebtoken");
 const User = require("../model/user_model");
 
 const client = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
-const HttpError = require("../../utils/http_error");
 
 const formatUser = (user) => ({
   id: user._id,
@@ -22,10 +21,12 @@ const userSignin = async (req, res, next) => {
       return res.status(400).json({ message: "idToken is missing" });
     }
 
-    const payload = await client.verifyIdToken({
+    const ticket = await client.verifyIdToken({
       idToken,
       audience: process.env.GOOGLE_WEB_CLIENT_ID,
     });
+
+    const payload = ticket.getPayload();
 
     if (!payload || !payload.sub || !payload.email) {
       return res
